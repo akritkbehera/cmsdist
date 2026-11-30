@@ -1,9 +1,9 @@
 ## INCLUDE rocm/flags
 ### RPM external rocm-rocprofiler-sdk %{rocm_version_num}
-BuildRequires: rocm-cmake rocm-sha256
+BuildRequires: rocm-cmake
 Requires: rocm-core rocm-llvm rocr-runtime rocprofiler rocm-comgr
 Requires: fmt glog sqlite py3-pybind11 aqlprofile rocprofiler-register
-Requires: rocprof-trace-decoder
+Requires: rocprof-trace-decoder rocm-sha256
 Patch0: patches/rocm-rocprofiler-sdk
 %define rocm_project rocprofiler-sdk
 Patch1: patches/rocprofiler-sdk-use-installed-sha256

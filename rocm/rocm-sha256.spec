@@ -1,5 +1,6 @@
 ## INCLUDE rocm/flags
 ### RPM external rocm-sha256 %{rocm_version_num}
+%define keep_archives true
 %define rocm_project_dir shared
 %define rocm_project sha256
 # Upstream currently supplies build targets only. Install the PIC archive,
