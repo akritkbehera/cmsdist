@@ -1,4 +1,5 @@
-# Keep the LLVM producer and all consumers on the same native CPU backend.
+# XLA's embed_bitcode tool unconditionally requires AArch64CodeGen even on
+# x86_64. Retain the two supported CPU backends in producer and consumers.
 %ifarch x86_64
 tf_llvm_backend=X86
 %else
@@ -15,7 +16,7 @@ import re
 import sys
 path = pathlib.Path('third_party/xla/third_party/llvm/setup.bzl')
 text = path.read_text()
-text, count = re.subn(r'_LLVM_TARGETS = \[[\s\S]*?\]', '_LLVM_TARGETS = ["' + sys.argv[1] + '"]', text, count=1)
+text, count = re.subn(r'_LLVM_TARGETS = \[[\s\S]*?\]', '_LLVM_TARGETS = ["X86", "AArch64"]', text, count=1)
 if count != 1:
     raise SystemExit('Cannot locate LLVM backend selection')
 path.write_text(text)
