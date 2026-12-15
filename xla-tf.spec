@@ -1,6 +1,6 @@
 ## INCLUDE tensorflow/compiler-version
 ### RPM external xla-tf %{tf_version}
-BuildRequires: tensorflow-llvm eigen hwloc sqlite grpc py3-pybind11 flatbuffers
+BuildRequires: tensorflow-llvm eigen hwloc sqlite grpc py3-pybind11 flatbuffers curl
 Requires: tensorflow-llvm
 %define use_llvm_tf 0
 ## INCLUDE tensorflow/xla-compiler-package
@@ -15,7 +15,8 @@ echo "org_sqlite:${SQLITE_ROOT}" >> ${TF_CMS_EXTERNALS}
 echo "com_github_grpc_grpc:${GRPC_ROOT}" >> ${TF_CMS_EXTERNALS}
 echo "pybind11:${PY3_PYBIND11_ROOT}" >> ${TF_CMS_EXTERNALS}
 echo "flatbuffers:${FLATBUFFERS_ROOT}" >> ${TF_CMS_EXTERNALS}
-export TF_SYSTEM_LIBS=zlib,eigen_archive,hwloc,org_sqlite,com_github_grpc_grpc,pybind11,flatbuffers
+echo "curl:${CURL_ROOT}" >> ${TF_CMS_EXTERNALS}
+export TF_SYSTEM_LIBS=zlib,eigen_archive,hwloc,org_sqlite,com_github_grpc_grpc,pybind11,flatbuffers,curl
 test -x "${GRPC_ROOT}/bin/grpc_cpp_plugin"
 export PATH="${GRPC_ROOT}/bin:${PATH}"
 ./configure
