@@ -21,10 +21,6 @@ test -x "${GRPC_ROOT}/bin/grpc_cpp_plugin"
 export PATH="${GRPC_ROOT}/bin:${PATH}"
 ./configure
 
-# Expose CMS curl headers explicitly in both Bazel compilation configurations.
-test -f "${CURL_ROOT}/include/curl/curl.h"
-BAZEL_OPTS="$BAZEL_OPTS --copt=-I${CURL_ROOT}/include --host_copt=-I${CURL_ROOT}/include"
-
 # Match the TensorFlow wheel's Clang 23 workaround for Highway dispatch in
 # XLA packing while keeping the x86-64-v2 baseline for this producer.
 BAZEL_OPTS="$BAZEL_OPTS --per_file_copt=external/jpegxl/.*,external/com_google_highway/.*,external/highway/.*,external/xla/xla/packing[.]cc@-DHWY_COMPILE_ONLY_STATIC=1"
