@@ -26,12 +26,13 @@ BAZEL_OPTS="$BAZEL_OPTS --host_per_file_copt=external/XNNPACK/ynnpack/kernels/un
 %endif
 BAZEL_OPTS="$BAZEL_OPTS --define=with_numa_support=true"
 
-bazel $BAZEL_OPTS \
-  @xla//xla/hlo/ir:hlo \
-  @xla//xla/service:service \
-  @xla//xla/service/cpu:cpu_compiler \
-  @xla//xla/service/cpu:cpu_executable \
-  @xla//xla/pjrt:pjrt_client
+xla_tf_targets=%{_builddir}/xla-tf-targets.txt
+bazel $(echo "$BAZEL_OPTS" | sed -e 's| build | cquery |') \
+  'filter("^@+(xla//xla/|tsl//tsl/)", deps(//tensorflow/tools/pip_package:wheel))' \
+  --output=label | cut -d' ' -f1 | grep -E '^@+(xla//xla/|tsl//tsl/)' | sort -u > "$xla_tf_targets"
+test -s "$xla_tf_targets"
+xla_tf_build_targets=$(tr '\n' ' ' < "$xla_tf_targets")
+bazel $BAZEL_OPTS $xla_tf_build_targets
 
 %install
 mkdir -p %{i}/include %{i}/lib %{i}/share/xla-tf
