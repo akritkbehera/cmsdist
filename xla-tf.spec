@@ -21,6 +21,10 @@ test -x "${GRPC_ROOT}/bin/grpc_cpp_plugin"
 export PATH="${GRPC_ROOT}/bin:${PATH}"
 ./configure
 
+# Expose CMS curl headers explicitly in both Bazel compilation configurations.
+test -f "${CURL_ROOT}/include/curl/curl.h"
+BAZEL_OPTS="$BAZEL_OPTS --copt=-I${CURL_ROOT}/include --host_copt=-I${CURL_ROOT}/include"
+
 # Match the TensorFlow wheel's Clang 23 workaround for Highway dispatch in
 # XLA packing while keeping the x86-64-v2 baseline for this producer.
 BAZEL_OPTS="$BAZEL_OPTS --per_file_copt=external/jpegxl/.*,external/com_google_highway/.*,external/highway/.*,external/xla/xla/packing[.]cc@-DHWY_COMPILE_ONLY_STATIC=1"
@@ -59,6 +63,8 @@ for repository in xla tsl; do
   fi
 done
 test -s %{i}/lib/xla/hlo/ir/libhlo.pic.a
-test -s %{i}/lib/xla/service/cpu/libcpu_compiler.pic.a
+# Bazel uses .lo for alwayslink libraries such as the CPU compiler registrar.
+test -s %{i}/lib/xla/service/cpu/libcpu_compiler.pic.a || \
+  test -s %{i}/lib/xla/service/cpu/libcpu_compiler.pic.lo
 find %{i}/lib -type f \( -name '*.a' -o -name '*.lo' \) | sort > %{i}/share/xla-tf/archives.txt
 echo "%{tag}" > %{i}/share/xla-tf/tensorflow-source-commit.txt
