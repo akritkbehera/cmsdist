@@ -1,56 +1,6 @@
-# Keep the source pin independent of TensorFlow-only recipe updates.
-%define tf_version  2.22.0
-%define tag         98e46b17ea9241eedc5d87204175e5cac956cffc
+## INCLUDE tensorflow/compiler-version
 ### RPM external llvm-tf %{tf_version}
-BuildRequires: bazel java-env llvm
-Requires: gcc python3 zlib zstd
-## INCLUDE cpp-standard
-## INCLUDE compilation_flags
-## INCLUDE microarch_flags
-
-%define branch cms/v%{realversion}-llvm-tf
-%define build_type opt
-%define keep_archives true
-%define repo_cache %{cmsroot}/tensorflow-repository_cache
-%if "%{cms_cxx_standard}" >= "20"
-%undefine cms_cxx_standard
-%define cms_cxx_standard 20
-%endif
-
-Source0: git+https://github.com/cms-externals/tensorflow.git?obj=%{branch}/%{tag}&export=tensorflow-%{realversion}&output=/tensorflow-%{realversion}.tgz
-
-%prep
-%setup -q -n tensorflow-%{realversion}
-# LLVM/MLIR do not need TensorFlow's Python wheel dependencies.
-tf_requirement=requirements_lock_%{cms_python3_major_version}_%{cms_python3_minor_version}.txt
-test -f ${tf_requirement}
-truncate -s 0 ${tf_requirement}
-
-%build
-export PYTHON_BIN_PATH="$(which python3)"
-export USE_DEFAULT_PYTHON_LIB_PATH=1
-export PYTHONPATH=${PYTHON3PATH}
-export TF_PYTHON_VERSION=%{cms_python3_major_minor_version}
-export GCC_HOST_COMPILER_PATH="$(which gcc)"
-export TF_NEED_CLANG=1
-export CLANG_COMPILER_PATH="${LLVM_ROOT}/bin/clang"
-export CC_OPT_FLAGS="-Wno-sign-compare"
-export TF_NEED_CUDA=0
-export TF_NEED_ROCM=0
-export TF_NEED_TENSORRT=0
-export TF_NEED_MKL=0
-export TF_ENABLE_XLA=1
-export TF_SET_ANDROID_WORKSPACE=false
-export TEST_TMPDIR=%{_builddir}/build
-export TF_CMS_EXTERNALS=%{_builddir}/cms_externals.txt
-echo "zlib:${ZLIB_ROOT}" > ${TF_CMS_EXTERNALS}
-export TF_SYSTEM_LIBS=zlib
-
-./configure
-
-%define tf_bazel_vectorization 0
-## INCLUDE tensorflow/bazel-opts
-BAZEL_OPTS="$BAZEL_OPTS --@llvm-project//llvm:pfm=disable"
+## INCLUDE tensorflow/compiler-package
 
 bazel $BAZEL_OPTS @llvm-project//llvm:all @llvm-project//mlir:all
 
