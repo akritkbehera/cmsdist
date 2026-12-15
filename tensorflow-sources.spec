@@ -1,7 +1,7 @@
 ## INCLUDE tensorflow/version
 # Consumer-only adapter changes; retain the LLVM/XLA producer source pins.
 %define branch cms/v%{realversion}-xla-tf
-%define tag c7b3d4fdec9ed399df5cfb1559a8c7970470269d
+%define tag 2751ef3892142ca099c92e7167f1f5e6c5873a81
 ### RPM external tensorflow-sources %{tf_version}
 %define tf_repo_cache_prefix tensorflow
 %define build_targets //tensorflow/tools/pip_package:wheel
