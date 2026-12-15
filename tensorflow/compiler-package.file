@@ -17,11 +17,12 @@ Source0: git+https://github.com/cms-externals/tensorflow.git?obj=%{branch}/%{tag
 
 %prep
 %setup -q -n tensorflow-%{realversion}
+sed -i -e 's|lib/python[^/]*/site-packages/|lib/python%{cms_python3_major_minor_version}/site-packages/|' third_party/systemlibs/pybind11.BUILD
 ## INCLUDE tensorflow/native-llvm
-# The compiler producers do not need TensorFlow's Python wheel requirements.
+# The wheel dependency query needs its Python repository definitions even
+# though the producer only builds the selected C++ compiler targets.
 tf_requirement=requirements_lock_%{cms_python3_major_version}_%{cms_python3_minor_version}.txt
 test -f ${tf_requirement}
-truncate -s 0 ${tf_requirement}
 
 %build
 export PYTHON_BIN_PATH="$(which python3)"
