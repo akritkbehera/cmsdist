@@ -31,6 +31,13 @@ BAZEL_OPTS="$BAZEL_OPTS --per_file_copt=external/XNNPACK/ynnpack/kernels/unary/x
 BAZEL_OPTS="$BAZEL_OPTS --host_per_file_copt=external/XNNPACK/ynnpack/kernels/unary/x86_avx512[.]cc@-mtune=generic"
 %endif
 BAZEL_OPTS="$BAZEL_OPTS --define=with_numa_support=true"
+# Match tensorflow-sources' default contraction/MKL configuration before querying.
+%if "%{?enable_tf_mkldnn:set}" != "set"
+%define enable_tf_mkldnn 0
+%endif
+%if "%{enable_tf_mkldnn}" == "0"
+BAZEL_OPTS="$BAZEL_OPTS --define=zendnn=true --define=build_with_mkl_dnn_only=false --define=build_with_mkl=false --define=enable_mkl=false --define=tensorflow_mkldnn_contraction_kernel=0 --define=build_with_mkl_opensource=false"
+%endif
 
 xla_tf_targets=%{_builddir}/xla-tf-targets.txt
 bazel $(echo "$BAZEL_OPTS" | sed -e 's| build | cquery |') \
