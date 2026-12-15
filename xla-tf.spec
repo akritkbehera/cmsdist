@@ -16,7 +16,10 @@ echo "com_github_grpc_grpc:${GRPC_ROOT}" >> ${TF_CMS_EXTERNALS}
 echo "pybind11:${PY3_PYBIND11_ROOT}" >> ${TF_CMS_EXTERNALS}
 echo "flatbuffers:${FLATBUFFERS_ROOT}" >> ${TF_CMS_EXTERNALS}
 echo "curl:${CURL_ROOT}" >> ${TF_CMS_EXTERNALS}
-export TF_SYSTEM_LIBS=zlib,eigen_archive,hwloc,org_sqlite,com_github_grpc_grpc,pybind11,flatbuffers,curl
+# Match the wheel's system OpenSSL mapping; bundled BoringSSL exposes a
+# different EVP API and cannot be mixed with the consumer's -lcrypto.
+echo "boringssl:" >> ${TF_CMS_EXTERNALS}
+export TF_SYSTEM_LIBS=zlib,eigen_archive,hwloc,org_sqlite,com_github_grpc_grpc,pybind11,flatbuffers,curl,boringssl
 test -x "${GRPC_ROOT}/bin/grpc_cpp_plugin"
 export PATH="${GRPC_ROOT}/bin:${PATH}"
 ./configure
