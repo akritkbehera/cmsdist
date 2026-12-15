@@ -83,6 +83,7 @@ BAZEL_OPTS="$BAZEL_OPTS --copt=%{system_microarch} --@llvm-project//llvm:pfm=dis
 %else
 # Reuse the LLVM/MLIR archives built from the matching TensorFlow LLVM overlay.
 export LLVM_TF_ROOT=${TENSORFLOW_LLVM_ROOT:?tensorflow-llvm build dependency is required}
+export XLA_TF_ROOT=${XLA_TF_ROOT:?xla-tf build dependency is required}
 %if "%{selected_microarch}"
 BAZEL_OPTS="$BAZEL_OPTS --copt=%{selected_microarch}"
 %endif
