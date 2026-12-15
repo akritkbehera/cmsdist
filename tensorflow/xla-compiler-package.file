@@ -17,6 +17,7 @@ Source0: git+https://github.com/cms-externals/tensorflow.git?obj=%{branch}/%{tag
 
 %prep
 %setup -q -n tensorflow-%{realversion}
+sed -i -e 's|lib/python[^/]*/site-packages/|lib/python%{cms_python3_major_minor_version}/site-packages/|' third_party/systemlibs/pybind11.BUILD
 ## INCLUDE tensorflow/native-llvm
 # The wheel dependency query needs its Python repository definitions even
 # though the producer only builds the selected C++ compiler targets.

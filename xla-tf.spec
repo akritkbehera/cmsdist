@@ -1,6 +1,6 @@
 ## INCLUDE tensorflow/compiler-version
 ### RPM external xla-tf %{tf_version}
-BuildRequires: tensorflow-llvm eigen hwloc sqlite
+BuildRequires: tensorflow-llvm eigen hwloc sqlite grpc py3-pybind11 flatbuffers
 Requires: tensorflow-llvm
 %define use_llvm_tf 0
 ## INCLUDE tensorflow/xla-compiler-package
@@ -8,11 +8,16 @@ Requires: tensorflow-llvm
 # The unified TensorFlow recipes call the LLVM package tensorflow-llvm.
 export LLVM_TF_ROOT=${TENSORFLOW_LLVM_ROOT:?tensorflow-llvm build dependency is required}
 
-# XLA's intrinsic compiler needs CMS Eigen, hwloc and SQLite.
+# Supply the CMS libraries and gRPC code generation tools used by XLA.
 echo "eigen_archive:${EIGEN_ROOT}" >> ${TF_CMS_EXTERNALS}
 echo "hwloc:${HWLOC_ROOT}" >> ${TF_CMS_EXTERNALS}
 echo "org_sqlite:${SQLITE_ROOT}" >> ${TF_CMS_EXTERNALS}
-export TF_SYSTEM_LIBS=zlib,eigen_archive,hwloc,org_sqlite
+echo "com_github_grpc_grpc:${GRPC_ROOT}" >> ${TF_CMS_EXTERNALS}
+echo "pybind11:${PY3_PYBIND11_ROOT}" >> ${TF_CMS_EXTERNALS}
+echo "flatbuffers:${FLATBUFFERS_ROOT}" >> ${TF_CMS_EXTERNALS}
+export TF_SYSTEM_LIBS=zlib,eigen_archive,hwloc,org_sqlite,com_github_grpc_grpc,pybind11,flatbuffers
+test -x "${GRPC_ROOT}/bin/grpc_cpp_plugin"
+export PATH="${GRPC_ROOT}/bin:${PATH}"
 ./configure
 
 # Match the TensorFlow wheel's Clang 23 workaround for Highway dispatch in
