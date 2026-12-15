@@ -3,7 +3,7 @@
 BuildRequires: tensorflow-llvm eigen hwloc sqlite
 Requires: tensorflow-llvm
 %define use_llvm_tf 0
-## INCLUDE tensorflow/compiler-package
+## INCLUDE tensorflow/xla-compiler-package
 
 # The unified TensorFlow recipes call the LLVM package tensorflow-llvm.
 export LLVM_TF_ROOT=${TENSORFLOW_LLVM_ROOT:?tensorflow-llvm build dependency is required}
