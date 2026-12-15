@@ -34,8 +34,8 @@ BAZEL_OPTS="$BAZEL_OPTS --define=with_numa_support=true"
 
 xla_tf_targets=%{_builddir}/xla-tf-targets.txt
 bazel $(echo "$BAZEL_OPTS" | sed -e 's| build | cquery |') \
-  'filter("^@+(xla//xla/|tsl//tsl/)", deps(//tensorflow/tools/pip_package:wheel))' \
-  --output=label | cut -d' ' -f1 | grep -E '^@+(xla//xla/|tsl//tsl/)' | sort -u > "$xla_tf_targets"
+  'filter("^@+(xla//xla|tsl//tsl)(:|/)", deps(//tensorflow/tools/pip_package:wheel))' \
+  --output=label | cut -d' ' -f1 | grep -E '^@+(xla//xla|tsl//tsl)(:|/)' | sort -u > "$xla_tf_targets"
 test -s "$xla_tf_targets"
 xla_tf_build_targets=$(tr '\n' ' ' < "$xla_tf_targets")
 bazel $BAZEL_OPTS $xla_tf_build_targets
